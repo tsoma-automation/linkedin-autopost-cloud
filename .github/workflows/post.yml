@@ -1,10 +1,30 @@
-name: LinkedIn AutoPost (Setup)
+name: LinkedIn Auto Post
 
 on:
+  schedule:
+    - cron: "0 4 * * *"   # Runs every day at 9:30 AM IST
   workflow_dispatch:
 
 jobs:
-  setup:
+  run-script:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Initial setup complete."
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies
+        run: |
+          pip install requests python-dotenv
+
+      - name: Run LinkedIn script
+        run: python post.py
+        env:
+          LINKEDIN_CLIENT_ID: ${{ secrets.LINKEDIN_CLIENT_ID }}
+          LINKEDIN_CLIENT_SECRET: ${{ secrets.LINKEDIN_CLIENT_SECRET }}
+          LINKEDIN_REFRESH_TOKEN: ${{ secrets.LINKEDIN_REFRESH_TOKEN }}
+          LINKEDIN_URN: ${{ secrets.LINKEDIN_URN }}
